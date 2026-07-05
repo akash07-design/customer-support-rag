@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chat — AI Customer Support Assistant</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+
+<!-- Markdown rendering for AI responses -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+</head>
+<body class="app-body">
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark"><i class="fa-solid fa-robot"></i></span>
+        SupportAI
+      </a>
+      <button class="sidebar-close" id="sidebarClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="sidebar-body">
+
+      <!-- Upload Documents -->
+      <div>
+        <div class="sidebar-section-title">Knowledge Base</div>
+        <label class="upload-zone" id="uploadZone" for="pdfInput">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <p>Click or drag a PDF here</p>
+          <p class="hint">Max 20MB per file</p>
+        </label>
+        <input type="file" id="pdfInput" accept="application/pdf" />
+        <div class="upload-progress" id="uploadProgress">
+          <div class="upload-progress-bar" id="uploadProgressBar"></div>
+        </div>
+
+        <div class="doc-list" id="docList" style="margin-top:14px;">
+          <div class="doc-empty" id="docEmpty">No documents uploaded yet</div>
+        </div>
+      </div>
+
+      <!-- Search inside documents -->
+      <div>
+        <div class="sidebar-section-title">Search Documents</div>
+        <div class="kb-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="kbSearchInput" placeholder="Search knowledge base…" />
+        </div>
+        <div class="kb-results" id="kbResults"></div>
+      </div>
+
+      <!-- Chat History -->
+      <div>
+        <div class="sidebar-section-title">
+          Chat History
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="doc-empty">No messages yet</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Settings / footer -->
+    <div class="sidebar-footer">
+      <div class="settings-row">
+        <span><i class="fa-solid fa-server" style="margin-right:6px;"></i>LLM Provider</span>
+        <span class="provider-badge" id="providerBadge">Ollama (Local)</span>
+      </div>
+      <div class="settings-row">
+        <span><i class="fa-solid fa-moon" style="margin-right:6px;"></i>Dark Mode</span>
+        <label class="switch">
+          <input type="checkbox" id="darkModeToggle" checked />
+          <span class="switch-track"></span>
+        </label>
+      </div>
+      <div class="icon-btn-row">
+        <button class="icon-btn" id="downloadChatBtn"><i class="fa-solid fa-download"></i> Export</button>
+        <button class="icon-btn danger" id="clearChatBtn"><i class="fa-solid fa-trash"></i> Clear</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN CHAT AREA ===================== -->
+  <main class="chat-main">
+    <div class="chat-topbar">
+      <div class="title-block">
+        <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+        <div>
+          <h1><span class="status-dot"></span>Support Assistant</h1>
+          <div class="subtitle">Answers grounded in your uploaded documents</div>
+        </div>
+      </div>
+      <a href="{{ url_for('index') }}" class="btn btn-ghost btn-sm">
+        <i class="fa-solid fa-arrow-left"></i> Back to Home
+      </a>
+    </div>
+
+    <div class="chat-window" id="chatWindow">
+      <div class="chat-empty" id="chatEmpty">
+        <div class="empty-icon"><i class="fa-solid fa-comments"></i></div>
+        <h2>Ask me anything about your documents</h2>
+        <p>Upload a PDF from the sidebar, then ask a question below. I'll only answer from what's in your knowledge base.</p>
+        <div class="suggested-prompts">
+          <div class="suggested-chip" data-prompt="What is your refund policy?">What is your refund policy?</div>
+          <div class="suggested-chip" data-prompt="How do I reset my password?">How do I reset my password?</div>
+          <div class="suggested-chip" data-prompt="Summarize the uploaded document.">Summarize the uploaded document</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <div class="input-shell">
+        <button class="attach-btn" id="attachBtn" title="Upload PDF">
+          <i class="fa-solid fa-paperclip"></i>
+        </button>
+        <textarea id="chatTextarea" rows="1" placeholder="Type your question…"></textarea>
+        <button class="send-btn" id="sendBtn" disabled>
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </div>
+      <div class="input-footnote">AI responses are generated from your uploaded documents and may occasionally be incomplete.</div>
+    </div>
+  </main>
+
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<!-- Message template (cloned via JS) -->
+<template id="msgTemplate">
+  <div class="msg-row">
+    <div class="msg-avatar"></div>
+    <div class="msg-content">
+      <div class="msg-bubble"></div>
+      <div class="msg-sources"></div>
+      <div class="msg-meta">
+        <span class="msg-time"></span>
+        <button class="copy-btn"><i class="fa-regular fa-copy"></i> Copy</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

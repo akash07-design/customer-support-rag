@@ -1,0 +1,17 @@
+Flask==3.0.3
+python-dotenv==1.0.1
+Werkzeug==3.0.3
+
+# PDF processing
+PyPDF2==3.0.1
+
+# RAG stack (all free / local)
+langchain==0.2.16
+sentence-transformers==3.0.1
+faiss-cpu==1.8.0.post1
+
+# HTTP requests (used for Ollama / Gemini calls)
+requests==2.32.3
+
+# Utility
+numpy==1.26.4

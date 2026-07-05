@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+venv/
+env/
+.venv/
+
+# Environment variables
+.env
+
+# Flask
+instance/
+.flaskenv
+
+# Uploaded files & vector store (user data, should not be committed)
+uploads/*
+!uploads/.gitkeep
+vectorstore/*
+!vectorstore/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+.env
+venv/
+__pycache__/
+uploads/
+vectorstore/

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Customer Support Assistant — RAG-Powered Chatbot</title>
+<meta name="description" content="An intelligent Retrieval-Augmented Generation chatbot that answers customer queries from company documents instantly." />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="ambient-bg"></div>
+<div class="ambient-grid"></div>
+
+<!-- ===================== NAVBAR ===================== -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <a href="#" class="brand">
+      <span class="brand-mark"><i class="fa-solid fa-robot"></i></span>
+      SupportAI
+    </a>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it Works</a>
+      <a href="#tech-stack">Tech Stack</a>
+    </div>
+    <div class="nav-cta">
+      <a href="https://github.com/" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+        <i class="fa-brands fa-github"></i> GitHub
+      </a>
+      <a href="{{ url_for('chatbot') }}" class="btn btn-primary btn-sm">Try Demo</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="floating-icons" id="floatingIcons"></div>
+  <div class="container">
+    <div class="eyebrow" style="justify-content:center;">Retrieval-Augmented Generation · Runs 100% free & local</div>
+    <h1>AI Customer Support <span class="gradient-text">Assistant</span></h1>
+    <p class="subhead">
+      An intelligent Retrieval-Augmented Generation chatbot that answers customer
+      queries from company documents instantly.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('chatbot') }}" class="btn btn-primary">
+        <i class="fa-solid fa-comments"></i> Try Demo
+      </a>
+      <a href="https://github.com/" target="_blank" rel="noopener" class="btn btn-ghost">
+        <i class="fa-brands fa-github"></i> View GitHub
+      </a>
+    </div>
+
+    <div class="hero-preview reveal">
+      <div class="glass-card preview-window">
+        <div class="preview-dots"><span></span><span></span><span></span></div>
+
+        <div class="preview-msg user">
+          <div class="avatar"><i class="fa-solid fa-user"></i></div>
+          <div class="preview-bubble">What's your refund policy for annual plans?</div>
+        </div>
+
+        <div class="preview-msg bot">
+          <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+          <div class="preview-bubble">
+            Based on <strong>refund-policy.pdf</strong> — annual plans can be refunded
+            within <strong>30 days</strong> of purchase, prorated for unused months.
+          </div>
+        </div>
+
+        <div class="preview-msg bot">
+          <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+          <div class="preview-bubble">
+            <span class="typing-dots"><span></span><span></span><span></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-stats" style="margin-top:56px;">
+      <div class="hero-stat"><div class="num">&lt;300ms</div><div class="label">Vector Search</div></div>
+      <div class="hero-stat"><div class="num">100%</div><div class="label">Free & Local</div></div>
+      <div class="hero-stat"><div class="num">∞</div><div class="label">PDF Documents</div></div>
+      <div class="hero-stat"><div class="num">24/7</div><div class="label">Availability</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== ABOUT / RAG EXPLAINER ===================== -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-copy reveal">
+        <div class="eyebrow">What is RAG?</div>
+        <h2>Answers grounded in <span class="gradient-text">your own documents</span> — not guesses.</h2>
+        <p>
+          <span class="highlight">Retrieval-Augmented Generation (RAG)</span> combines a search
+          engine with a language model. Instead of relying only on what the model memorized
+          during training, it first <span class="highlight">retrieves</span> the most relevant
+          passages from your company's PDFs, then <span class="highlight">feeds them as context</span>
+          to a large language model that writes the final answer.
+        </p>
+        <p>
+          The result: a support assistant that stays accurate, cites the right source
+          document, and can be updated instantly just by uploading a new file —
+          no retraining required.
+        </p>
+      </div>
+
+      <div class="rag-diagram reveal">
+        <div class="glass-card rag-step">
+          <div class="step-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+          <div class="step-text"><strong>Retrieve</strong><span>Find the most relevant chunks via vector similarity search</span></div>
+        </div>
+        <div class="glass-card rag-step">
+          <div class="step-icon"><i class="fa-solid fa-layer-group"></i></div>
+          <div class="step-text"><strong>Augment</strong><span>Inject retrieved context directly into the LLM prompt</span></div>
+        </div>
+        <div class="glass-card rag-step">
+          <div class="step-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <div class="step-text"><strong>Generate</strong><span>The LLM writes a grounded, natural-language answer</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FEATURES ===================== -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="justify-content:center;">Features</div>
+      <h2>Everything a support team needs</h2>
+      <p>Built to feel like a polished SaaS product, not a prototype.</p>
+    </div>
+
+    <div class="features-grid reveal-stagger">
+      <div class="glass-card feature-card">
+        <div class="f-icon"><i class="fa-solid fa-file-arrow-up"></i></div>
+        <h3>Document Upload</h3>
+        <p>Drag and drop PDFs directly into the chat sidebar and start querying in seconds.</p>
+      </div>
+      <div class="glass-card feature-card">
+        <div class="f-icon"><i class="fa-solid fa-database"></i></div>
+        <h3>PDF Knowledge Base</h3>
+        <p>Every document is chunked, embedded, and stored in a persistent FAISS index.</p>
+      </div>
+      <div class="glass-card feature-card">
+        <div class="f-icon"><i class="fa-solid fa-brain"></i></div>
+        <h3>AI Responses</h3>
+        <p>Context-aware answers generated locally with Ollama or the free Gemini API.</p>
+      </div>
+      <div class="glass-card feature-card">
+        <div class="f-icon"><i class="fa-solid fa-bolt"></i></div>
+        <h3>Fast Similarity Search</h3>
+        <p>Sub-second retrieval across thousands of chunks using FAISS vector search.</p>
+      </div>
+      <div class="glass-card feature-card">
+        <div class="f-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+        <h3>Chat History</h3>
+        <p>Every conversation is saved per session, downloadable as a transcript anytime.</p>
+      </div>
+      <div class="glass-card feature-card">
+        <div class="f-icon"><i class="fa-solid fa-moon"></i></div>
+        <h3>Dark Mode</h3>
+        <p>An easy-on-the-eyes interface by default, tuned for long support shifts.</p>
+      </div>
+      <div class="glass-card feature-card">
+        <div class="f-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+        <h3>Responsive Design</h3>
+        <p>A fully adaptive layout that works beautifully on desktop, tablet, and mobile.</p>
+      </div>
+      <div class="glass-card feature-card">
+        <div class="f-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <h3>Runs Fully Free</h3>
+        <p>No paid APIs required — powered entirely by open-source, local tooling.</p>
+      </div>
+      <div class="glass-card feature-card">
+        <div class="f-icon"><i class="fa-solid fa-code-branch"></i></div>
+        <h3>Open & Extensible</h3>
+        <p>Clean, modular Flask + LangChain codebase ready to extend or fork.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== HOW IT WORKS ===================== -->
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="justify-content:center;">How it Works</div>
+      <h2>From PDF to answer, in seven steps</h2>
+      <p>A live data pipeline — every uploaded document flows through the same path.</p>
+    </div>
+
+    <div class="pipeline reveal">
+      <div class="pulse-dot"></div>
+      <div class="pipeline-node">
+        <div class="node-dot"><i class="fa-solid fa-file-pdf"></i></div>
+        <div class="node-label">Upload PDF</div>
+      </div>
+      <div class="pipeline-node">
+        <div class="node-dot"><i class="fa-solid fa-align-left"></i></div>
+        <div class="node-label">Text Extraction</div>
+      </div>
+      <div class="pipeline-node">
+        <div class="node-dot"><i class="fa-solid fa-vector-square"></i></div>
+        <div class="node-label">Embedding Generation</div>
+      </div>
+      <div class="pipeline-node">
+        <div class="node-dot"><i class="fa-solid fa-cubes-stacked"></i></div>
+        <div class="node-label">FAISS Vector DB</div>
+      </div>
+      <div class="pipeline-node">
+        <div class="node-dot"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+        <div class="node-label">Similarity Search</div>
+      </div>
+      <div class="pipeline-node">
+        <div class="node-dot"><i class="fa-solid fa-microchip"></i></div>
+        <div class="node-label">LLM Response</div>
+      </div>
+      <div class="pipeline-node">
+        <div class="node-dot"><i class="fa-solid fa-message"></i></div>
+        <div class="node-label">Answer to User</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TECH STACK ===================== -->
+<section class="section" id="tech-stack">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="justify-content:center;">Tech Stack</div>
+      <h2>Built entirely on free & open-source tools</h2>
+      <p>No paid APIs, no vendor lock-in — everything can run on your own machine.</p>
+    </div>
+
+    <div class="tech-grid reveal-stagger">
+      <div class="glass-card tech-card"><i class="fa-brands fa-python"></i><span>Python</span></div>
+      <div class="glass-card tech-card"><i class="fa-solid fa-flask"></i><span>Flask</span></div>
+      <div class="glass-card tech-card"><i class="fa-solid fa-link"></i><span>LangChain</span></div>
+      <div class="glass-card tech-card"><i class="fa-solid fa-cubes-stacked"></i><span>FAISS</span></div>
+      <div class="glass-card tech-card"><i class="fa-solid fa-diagram-project"></i><span>Sentence Transformers</span></div>
+      <div class="glass-card tech-card"><i class="fa-solid fa-server"></i><span>Ollama</span></div>
+      <div class="glass-card tech-card"><i class="fa-brands fa-git-alt"></i><span>Git</span></div>
+      <div class="glass-card tech-card"><i class="fa-brands fa-github"></i><span>GitHub</span></div>
+      <div class="glass-card tech-card"><i class="fa-solid fa-code"></i><span>VS Code</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CTA ===================== -->
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="cta-banner reveal">
+      <h2>Ready to see it answer your own documents?</h2>
+      <p style="max-width:480px;margin:0 auto 28px;">Upload a PDF and ask your first question in under a minute.</p>
+      <a href="{{ url_for('chatbot') }}" class="btn btn-primary">
+        <i class="fa-solid fa-comments"></i> Try the Demo
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container">
+    <div class="brand">
+      <span class="brand-mark" style="width:28px;height:28px;font-size:0.8rem;"><i class="fa-solid fa-robot"></i></span>
+      SupportAI
+    </div>
+    <div class="footer-links">
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it Works</a>
+      <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <small>&copy; 2026 SupportAI · Built with Flask, LangChain & FAISS</small>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
